@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA FLOW</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',Arial,sans-serif}
+
+:root{
+  --panel:rgba(15,23,42,.58);
+  --line:rgba(255,255,255,.14);
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --cyan:#22d3ee;
+  --purple:#7c3aed;
+  --gold:#facc15;
+  --danger:#ef4444;
+}
+
+body{
+  min-height:100vh;
+  color:var(--text);
+  padding:22px;
+  overflow-x:hidden;
+  background:
+    radial-gradient(circle at 15% 10%,rgba(124,58,237,.42),transparent 28%),
+    radial-gradient(circle at 85% 8%,rgba(34,211,238,.32),transparent 26%),
+    radial-gradient(circle at 50% 100%,rgba(250,204,21,.13),transparent 28%),
+    linear-gradient(135deg,#020617 0%,#050816 45%,#0f172a 100%);
+}
+
+.stars,.stars2,.stars3{
+  position:fixed;
+  inset:0;
+  z-index:-3;
+  pointer-events:none;
+  background-repeat:repeat;
+}
+
+.stars{
+  background-image:
+    radial-gradient(1px 1px at 20px 30px,#fff,transparent),
+    radial-gradient(1px 1px at 80px 120px,#93c5fd,transparent),
+    radial-gradient(1px 1px at 160px 90px,#fff,transparent),
+    radial-gradient(1px 1px at 240px 200px,#fde68a,transparent);
+  background-size:260px 260px;
+  animation:moveStars 45s linear infinite;
+  opacity:.45;
+}
+
+.stars2{
+  background-image:
+    radial-gradient(1.4px 1.4px at 50px 80px,#fff,transparent),
+    radial-gradient(1.2px 1.2px at 180px 40px,#67e8f9,transparent),
+    radial-gradient(1.2px 1.2px at 220px 190px,#fff,transparent);
+  background-size:320px 320px;
+  animation:moveStars 70s linear infinite;
+  opacity:.32;
+}
+
+.stars3{
+  background-image:
+    radial-gradient(2px 2px at 130px 160px,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 260px 70px,#facc15,transparent);
+  background-size:420px 420px;
+  animation:moveStars 95s linear infinite;
+  opacity:.22;
+}
+
+@keyframes moveStars{
+  from{transform:translateY(0)}
+  to{transform:translateY(-520px)}
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  width:520px;
+  height:520px;
+  right:-120px;
+  top:90px;
+  z-index:-2;
+  background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(124,58,237,.14));
+  clip-path:polygon(50% 0%,87% 18%,100% 58%,72% 100%,24% 92%,0% 42%);
+  opacity:.9;
+}
+
+body::after{
+  content:"";
+  position:fixed;
+  width:430px;
+  height:430px;
+  left:-130px;
+  bottom:40px;
+  z-index:-2;
+  background:linear-gradient(135deg,rgba(250,204,21,.16),rgba(124,58,237,.22));
+  clip-path:polygon(32% 0%,100% 24%,82% 100%,18% 78%,0% 28%);
+  opacity:.7;
+}
+
+.app{max-width:1180px;margin:auto}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  gap:18px;
+  margin-bottom:20px;
+  align-items:center;
+}
+
+.logo h1{
+  font-size:42px;
+  letter-spacing:-2px;
+  font-weight:900;
+  background:linear-gradient(135deg,#fff,#22d3ee,#facc15);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.logo p{color:var(--muted);margin-top:4px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+.stat,.panel,.card,.day{
+  background:var(--panel);
+  border:1px solid var(--line);
+  backdrop-filter:blur(24px);
+  box-shadow:
+    0 30px 90px rgba(0,0,0,.38),
+    inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+.stat{
+  border-radius:22px;
+  padding:15px;
+  text-align:center;
+}
+
+.stat b{font-size:24px}
+.stat span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+
+.layout{display:grid;grid-template-columns:400px 1fr;gap:18px}
+
+.panel{
+  border-radius:28px;
+  padding:20px;
+}
+
+input,select,textarea{
+  width:100%;
+  color:white;
+  background:rgba(2,6,23,.58);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:18px;
+  padding:14px;
+  margin-bottom:9px;
+  outline:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+input:focus,select:focus,textarea:focus{
+  border-color:rgba(34,211,238,.55);
+  box-shadow:0 0 0 4px rgba(34,211,238,.1);
+}
+
+textarea{height:86px;resize:none}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+button{
+  border:none;
+  border-radius:18px;
+  padding:13px;
+  color:white;
+  font-weight:900;
+  cursor:pointer;
+  background:linear-gradient(135deg,#7c3aed,#06b6d4);
+  box-shadow:0 14px 35px rgba(34,211,238,.18);
+  transition:.2s;
+}
+
+button:hover{transform:translateY(-2px)}
+
+.ghost{
+  background:rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+.danger{background:rgba(239,68,68,.28)}
+
+.tabs{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:8px;
+  margin-bottom:15px;
+}
+
+.tab{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);
+}
+
+.tab.active{
+  background:linear-gradient(135deg,#7c3aed,#06b6d4);
+}
+
+.title{
+  font-size:20px;
+  font-weight:900;
+  margin:15px 0 11px;
+}
+
+.card{
+  border-radius:24px;
+  padding:16px;
+  margin-bottom:11px;
+  transition:.2s;
+}
+
+.card:hover{transform:translateY(-2px)}
+
+.done{opacity:.55}
+.overdue{border-color:#fb7185}
+
+.meta{
+  color:#cbd5e1;
+  font-size:13px;
+  margin-top:6px;
+  line-height:1.45;
+  word-break:break-word;
+}
+
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+
+.pill{
+  font-size:12px;
+  background:rgba(255,255,255,.1);
+  padding:7px 10px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.08);
+}
+
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.site-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+
+.empty{
+  border:1px dashed rgba(255,255,255,.22);
+  border-radius:22px;
+  padding:26px;
+  text-align:center;
+  color:var(--muted);
+}
+
+.week{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  margin-top:8px;
+}
+
+.day{
+  border-radius:20px;
+  padding:12px;
+  min-height:110px;
+}
+
+.mini{
+  font-size:12px;
+  margin-top:7px;
+  background:rgba(255,255,255,.08);
+  padding:7px;
+  border-radius:12px;
+}
+
+.note{
+  background:rgba(255,255,255,.07);
+  border-radius:14px;
+  padding:10px;
+  margin-top:8px;
+}
+
+@media(max-width:900px){
+  body{padding:14px}
+  .layout{grid-template-columns:1fr}
+  .header{display:block}
+  .stats{margin-top:14px}
+  .week{grid-template-columns:repeat(2,1fr)}
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  .actions,.site-actions{grid-template-columns:1fr 1fr}
+  .logo h1{font-size:34px}
+}
+
+@media(max-width:520px){
+  body{padding:10px}
+  .panel{padding:14px;border-radius:22px}
+  .card{border-radius:20px;padding:14px}
+  .stats{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .week{grid-template-columns:1fr}
+  .tabs{grid-template-columns:1fr}
+  .actions,.site-actions{grid-template-columns:1fr}
+  button,input,select,textarea{font-size:14px}
+  .logo h1{font-size:31px}
+}
+</style>
+</head>
+
+<body>
+<div class="stars"></div>
+<div class="stars2"></div>
+<div class="stars3"></div>
+
+<div class="app">
+<header class="header">
+<div class="logo">
+<h1>NOVA FLOW</h1>
+<p id="todayText"></p>
+</div>
+<div class="stats">
+<div class="stat"><b id="todayCount">0</b><span>Bugünkü görev</span></div>
+<div class="stat"><b id="doneCount">0</b><span>Tamamlandı</span></div>
+<div class="stat"><b id="score">0%</b><span>Verimlilik</span></div>
+</div>
+</header>
+
+<div class="layout">
+<section class="panel">
+<div class="title">Yeni Görev</div>
+
+<input id="title" placeholder="Görev başlığı">
+<textarea id="note" placeholder="Açıklama veya hızlı not"></textarea>
+
+<div class="grid2">
+<input id="date" type="date">
+<input id="time" type="time">
+</div>
+
+<div class="grid2">
+<select id="priority">
+<option value="Yüksek">🔥 Yüksek</option>
+<option value="Orta" selected>⚡ Orta</option>
+<option value="Düşük">🌱 Düşük</option>
+</select>
+
+<select id="category">
+<option value="Kod">💻 Kod</option>
+<option value="Okul">📚 Okul</option>
+<option value="İş">🛵 İş</option>
+<option value="Kişisel">✨ Kişisel</option>
+</select>
+</div>
+
+<input id="project" placeholder="Proje adı">
+
+<select id="remind">
+<option value="0">Tam saatinde bildir</option>
+<option value="5">5 dk önce bildir</option>
+<option value="10">10 dk önce bildir</option>
+<option value="30">30 dk önce bildir</option>
+</select>
+
+<button id="saveBtn" onclick="saveTask()">+ Görev Ekle</button>
+<button class="ghost" onclick="quickNote()">⚡ Hızlı Not Kaydet</button>
+<button class="ghost" onclick="requestNotify()">🔔 Bildirim İznini Aç</button>
+<button class="ghost" onclick="moveTodayToTomorrow()">Bugünkü kalanları yarına aktar</button>
+</section>
+
+<section class="panel">
+<div class="tabs">
+<button class="tab active" onclick="setTab('today',this)">Bugün</button>
+<button class="tab" onclick="setTab('upcoming',this)">Yaklaşan</button>
+<button class="tab" onclick="setTab('notes',this)">Notlar</button>
+<button class="tab" onclick="setTab('sites',this)">Sitelerim</button>
+<button class="tab" onclick="setTab('stats',this)">İstatistik</button>
+</div>
+
+<div id="content"></div>
+
+<div class="title">Haftalık Plan</div>
+<div class="week" id="week"></div>
+</section>
+</div>
+</div>
+
+<script>
+let tasks=JSON.parse(localStorage.getItem("nova_tasks"))||[];
+let notes=JSON.parse(localStorage.getItem("nova_notes"))||[];
+let sites=JSON.parse(localStorage.getItem("nova_sites"))||[];
+let editingId=null;
+let currentTab="today";
+
+const now=new Date();
+const todayISO=toISO(now);
+
+document.getElementById("date").value=todayISO;
+document.getElementById("todayText").innerText=now.toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+function toISO(d){return d.toISOString().split("T")[0]}
+function val(id){return document.getElementById(id).value.trim()}
+
+function saveAll(){
+localStorage.setItem("nova_tasks",JSON.stringify(tasks));
+localStorage.setItem("nova_notes",JSON.stringify(notes));
+localStorage.setItem("nova_sites",JSON.stringify(sites));
+}
+
+function requestNotify(){
+if(!("Notification" in window)){alert("Bildirim desteklenmiyor");return}
+Notification.requestPermission().then(p=>alert(p==="granted"?"Bildirim açıldı 🔔":"Bildirim izni verilmedi"));
+}
+
+function saveTask(){
+const title=val("title"),note=val("note"),date=val("date"),time=val("time");
+const priority=val("priority"),category=val("category"),project=val("project"),remind=Number(val("remind"));
+if(!title){alert("Başlık lazım kanka 😄");return}
+
+if(editingId){
+tasks=tasks.map(t=>t.id===editingId?{...t,title,note,date,time,priority,category,project,remind,notified:false}:t);
+editingId=null;
+document.getElementById("saveBtn").innerText="+ Görev Ekle";
+}else{
+tasks.push({id:Date.now(),title,note,date,time,priority,category,project,remind,done:false,notified:false});
+}
+saveAll();clearForm();render();
+}
+
+function clearForm(){
+["title","note","project","time"].forEach(id=>document.getElementById(id).value="");
+document.getElementById("date").value=todayISO;
+document.getElementById("priority").value="Orta";
+document.getElementById("category").value="Kod";
+document.getElementById("remind").value="0";
+}
+
+function quickNote(){
+const text=val("note")||val("title");
+if(!text){alert("Not yazman lazım");return}
+notes.unshift({id:Date.now(),text,created:new Date().toLocaleString("tr-TR")});
+saveAll();clearForm();render();
+}
+
+function setTab(tab,btn){
+currentTab=tab;
+document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+btn.classList.add("active");
+render();
+}
+
+function render(){
+renderStats();
+renderWeek();
+
+const box=document.getElementById("content");
+let list=[...tasks].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+
+if(currentTab==="today")list=list.filter(t=>t.date===todayISO);
+if(currentTab==="upcoming")list=list.filter(t=>t.date>=todayISO);
+if(currentTab==="notes"){renderNotes(box);return}
+if(currentTab==="sites"){renderSites(box);return}
+if(currentTab==="stats"){renderStatsPage(box);return}
+
+box.innerHTML=list.length?list.map(taskHTML).join(""):`<div class="empty">Burada görev yok kanka 😎</div>`;
+}
+
+function taskHTML(t){
+const overdue=isOverdue(t);
+return `
+<div class="card ${t.done?"done":""} ${overdue?"overdue":""}">
+<h3>${t.done?"✅":"⬜"} ${escapeHTML(t.title)}</h3>
+<div class="meta">${t.date} ${t.time||"Saat yok"} ${overdue?"· 🚨 Gecikti":""}</div>
+${t.note?`<div class="meta">${escapeHTML(t.note)}</div>`:""}
+<div class="pills">
+<span class="pill">${t.priority}</span>
+<span class="pill">${t.category}</span>
+${t.project?`<span class="pill">📁 ${escapeHTML(t.project)}</span>`:""}
+<span class="pill">🔔 ${t.remind===0?"tam saatinde":t.remind+" dk önce"}</span>
+</div>
+<div class="actions">
+<button class="ghost" onclick="toggleDone(${t.id})">${t.done?"Geri al":"Tikle"}</button>
+<button class="ghost" onclick="editTask(${t.id})">Düzenle</button>
+<button class="ghost" onclick="snooze(${t.id})">10 dk ertele</button>
+<button class="danger" onclick="deleteTask(${t.id})">Sil</button>
+</div>
+</div>`;
+}
+
+function toggleDone(id){tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);saveAll();render()}
+function deleteTask(id){if(!confirm("Silelim mi?"))return;tasks=tasks.filter(t=>t.id!==id);saveAll();render()}
+
+function editTask(id){
+const t=tasks.find(x=>x.id===id);if(!t)return;
+editingId=id;
+["title","note","date","time","priority","category","project","remind"].forEach(k=>document.getElementById(k).value=t[k]??"");
+document.getElementById("saveBtn").innerText="Değişiklikleri Kaydet";
+scrollTo({top:0,behavior:"smooth"});
+}
+
+function snooze(id){
+const d=new Date(Date.now()+10*60000);
+tasks=tasks.map(t=>t.id===id?{...t,date:toISO(d),time:d.toTimeString().slice(0,5),notified:false}:t);
+saveAll();render();
+}
+
+function moveTodayToTomorrow(){
+const tmr=new Date();tmr.setDate(tmr.getDate()+1);
+const iso=toISO(tmr);
+tasks=tasks.map(t=>t.date===todayISO&&!t.done?{...t,date:iso,notified:false}:t);
+saveAll();render();
+}
+
+function renderSites(box){
+box.innerHTML=`
+<div class="card">
+<h3>🔥 Web Sayfam Motivasyon Paneli</h3>
+<div class="meta">Sitelerini ekle Aç butonuyla gir Deploy yaptıysan sayaç artır Not ekle Kendine kanıt bırak 😮‍💨</div>
+</div>
+
+<div class="title">Site Ekle</div>
+<input id="siteName" placeholder="Site adı mesela ArdaShop">
+<input id="siteURL" placeholder="https://www.ardashop.site">
+<select id="sitePlatform">
+<option>Vercel</option>
+<option>Render</option>
+<option>Netlify</option>
+<option>Railway</option>
+<option>GitHub Pages</option>
+<option>Diğer</option>
+</select>
+<button onclick="addSite()">+ Site Ekle</button>
+
+<div class="title">Web Sitelerim</div>
+${sites.length?sites.map(siteCard).join(""):`<div class="empty">Henüz site yok kanka ilk siteni ekle 🔥</div>`}
+`;
+}
+
+function addSite(){
+const name=document.getElementById("siteName").value.trim();
+let url=document.getElementById("siteURL").value.trim();
+const platform=document.getElementById("sitePlatform").value;
+if(!name||!url){alert("Site adı ve URL lazım 😄");return}
+if(!url.startsWith("http://")&&!url.startsWith("https://"))url="https://"+url;
+
+sites.unshift({
+id:Date.now(),
+name,url,platform,
+created:new Date().toLocaleDateString("tr-TR"),
+deploys:0,
+notes:[]
+});
+saveAll();render();
+}
+
+function siteCard(s){
+return `
+<div class="card">
+<h3>🚀 ${escapeHTML(s.name)}</h3>
+<div class="meta">🌐 ${escapeHTML(s.url)}</div>
+<div class="meta">⚙️ Platform: ${escapeHTML(s.platform)}</div>
+<div class="meta">📅 Eklenme: ${s.created}</div>
+
+<div class="pills">
+<span class="pill">🔥 Aktif proje</span>
+<span class="pill">🚀 Deploy sayısı ${s.deploys||0}</span>
+<span class="pill">📝 Not ${s.notes?s.notes.length:0}</span>
+</div>
+
+<div class="site-actions">
+<button onclick="openSite('${encodeURIComponent(s.url)}')">Siteyi Aç</button>
+<button class="ghost" onclick="addDeploy(${s.id})">Deploy Yaptım +1</button>
+<button class="danger" onclick="deleteSite(${s.id})">Sil</button>
+</div>
+
+<div class="title">Site Notu</div>
+<input id="siteNote_${s.id}" placeholder="Bugün ne yaptın mesela SEO düzenledim">
+<button class="ghost" onclick="addSiteNote(${s.id})">+ Not Ekle</button>
+
+${s.notes&&s.notes.length?s.notes.map((n,i)=>`
+<div class="note">
+<div>${escapeHTML(n.text)}</div>
+<div class="meta">${n.date}</div>
+<button class="danger" onclick="deleteSiteNote(${s.id},${i})">Notu Sil</button>
+</div>`).join(""):`<div class="meta">Henüz not yok</div>`}
+</div>`;
+}
+
+function openSite(encodedUrl){window.open(decodeURIComponent(encodedUrl),"_blank")}
+
+function addDeploy(id){
+sites=sites.map(s=>{
+if(s.id===id){
+s.deploys=(s.deploys||0)+1;
+s.notes=s.notes||[];
+s.notes.unshift({text:"Deploy yapıldı",date:new Date().toLocaleString("tr-TR")});
+}
+return s;
+});
+saveAll();render();
+}
+
+function addSiteNote(id){
+const input=document.getElementById("siteNote_"+id);
+const text=input.value.trim();
+if(!text){alert("Not yaz kanka");return}
+sites=sites.map(s=>{
+if(s.id===id){
+s.notes=s.notes||[];
+s.notes.unshift({text,date:new Date().toLocaleString("tr-TR")});
+}
+return s;
+});
+saveAll();render();
+}
+
+function deleteSiteNote(id,index){
+sites=sites.map(s=>{
+if(s.id===id)s.notes.splice(index,1);
+return s;
+});
+saveAll();render();
+}
+
+function deleteSite(id){
+if(!confirm("Siteyi silelim mi?"))return;
+sites=sites.filter(s=>s.id!==id);
+saveAll();render();
+}
+
+function renderNotes(box){
+box.innerHTML=notes.length?notes.map(n=>`
+<div class="card">
+<div>${escapeHTML(n.text)}</div>
+<div class="meta">${n.created}</div>
+<div class="actions">
+<button class="ghost" onclick="noteToTask(${n.id})">Göreve çevir</button>
+<button class="danger" onclick="deleteNote(${n.id})">Sil</button>
+</div>
+</div>`).join(""):`<div class="empty">Hızlı not yok</div>`;
+}
+
+function noteToTask(id){
+const n=notes.find(x=>x.id===id);if(!n)return;
+document.getElementById("title").value=n.text;
+notes=notes.filter(x=>x.id!==id);
+saveAll();render();scrollTo({top:0,behavior:"smooth"});
+}
+
+function deleteNote(id){notes=notes.filter(n=>n.id!==id);saveAll();render()}
+
+function renderWeek(){
+const week=document.getElementById("week");
+let html="";
+for(let i=0;i<7;i++){
+const d=new Date();d.setDate(d.getDate()+i);
+const iso=toISO(d);
+const dayTasks=tasks.filter(t=>t.date===iso);
+html+=`<div class="day"><b>${d.toLocaleDateString("tr-TR",{weekday:"short",day:"numeric"})}</b>
+${dayTasks.length?dayTasks.slice(0,4).map(t=>`<div class="mini">${t.done?"✅":"•"} ${escapeHTML(t.title)}</div>`).join(""):`<div class="mini">Boş</div>`}
+</div>`;
+}
+week.innerHTML=html;
+}
+
+function renderStats(){
+const todayTasks=tasks.filter(t=>t.date===todayISO);
+const done=todayTasks.filter(t=>t.done).length;
+const score=todayTasks.length?Math.round(done/todayTasks.length*100):0;
+document.getElementById("todayCount").innerText=todayTasks.length;
+document.getElementById("doneCount").innerText=done;
+document.getElementById("score").innerText=score+"%";
+}
+
+function renderStatsPage(box){
+const total=tasks.length;
+const done=tasks.filter(t=>t.done).length;
+const percent=total?Math.round(done/total*100):0;
+const deployTotal=sites.reduce((sum,s)=>sum+(s.deploys||0),0);
+
+box.innerHTML=`
+<div class="card">
+<h3>📊 Genel İstatistik</h3>
+<div class="meta">Toplam görev ${total}</div>
+<div class="meta">Tamamlanan görev ${done}</div>
+<div class="meta">Verimlilik ${percent}%</div>
+<div class="meta">Kayıtlı site ${sites.length}</div>
+<div class="meta">Toplam deploy ${deployTotal}</div>
+</div>`;
+}
+
+function isOverdue(t){
+if(t.done||!t.date||!t.time)return false;
+return new Date(`${t.date}T${t.time}`)<new Date();
+}
+
+function checkNotifications(){
+if(!("Notification" in window)||Notification.permission!=="granted")return;
+let changed=false;
+const n=new Date();
+
+tasks.forEach(t=>{
+if(t.done||t.notified||!t.date||!t.time)return;
+const target=new Date(`${t.date}T${t.time}`);
+target.setMinutes(target.getMinutes()-Number(t.remind||0));
+
+if(n>=target){
+new Notification("NOVA FLOW Hatırlatma 🔔",{body:`${t.title} zamanı yaklaştı`});
+t.notified=true;
+changed=true;
+}
+});
+
+if(changed)saveAll();
+}
+
+function escapeHTML(str){
+return String(str).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
+}
+
+setInterval(checkNotifications,10000);
+render();
+</script>
+</body>
+</html>
