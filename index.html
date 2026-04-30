@@ -13,12 +13,14 @@
 :root{
   --bg:#020617;
   --panel:rgba(15,23,42,.72);
+  --panel-strong:rgba(15,23,42,.9);
   --line:rgba(255,255,255,.13);
   --text:#f8fafc;
   --muted:#94a3b8;
   --cyan:#22d3ee;
   --purple:#7c3aed;
   --gold:#facc15;
+  --green:#22c55e;
   --red:#ef4444;
 }
 
@@ -143,9 +145,15 @@ button{
 }
 
 button:hover{transform:translateY(-2px)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid rgba(34,211,238,.75);
+  outline-offset:2px;
+}
+button:disabled{opacity:.58;cursor:not-allowed;transform:none}
 
 .ghost{background:rgba(255,255,255,.09)}
 .danger{background:rgba(239,68,68,.28)}
+.success{background:rgba(34,197,94,.24)}
 
 .tabs{
   display:grid;
@@ -195,6 +203,7 @@ button:hover{transform:translateY(-2px)}
 
 .actions{grid-template-columns:repeat(4,1fr)}
 .site-actions{grid-template-columns:repeat(3,1fr)}
+.smart-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
 .done{opacity:.55}
 .overdue{border-color:#fb7185}
@@ -251,6 +260,25 @@ button:hover{transform:translateY(-2px)}
   background:rgba(255,255,255,.07);
 }
 
+.insight{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin:10px 0;
+}
+
+.insight div{
+  min-height:72px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:18px;
+  padding:11px;
+  background:var(--panel-strong);
+}
+
+.insight b{display:block;font-size:18px}
+.tiny{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px}
+.focus-card{border-color:rgba(34,211,238,.35)}
+
 @media(max-width:900px){
   body{padding:13px}
   .header{display:block}
@@ -259,13 +287,14 @@ button:hover{transform:translateY(-2px)}
   .week{grid-template-columns:repeat(2,1fr)}
   .tabs{grid-template-columns:repeat(2,1fr)}
   .actions,.site-actions{grid-template-columns:1fr 1fr}
+  .insight{grid-template-columns:1fr}
   .logo h1{font-size:34px}
 }
 
 @media(max-width:520px){
   body{padding:10px}
   .panel{padding:14px;border-radius:24px}
-  .stats,.grid2,.week,.tabs,.actions,.site-actions{grid-template-columns:1fr}
+  .stats,.grid2,.week,.tabs,.actions,.site-actions,.smart-actions{grid-template-columns:1fr}
   .logo h1{font-size:31px}
 }
 </style>
@@ -329,9 +358,13 @@ button:hover{transform:translateY(-2px)}
   <button class="ghost" onclick="quickNote()">⚡ Hızlı Not Kaydet</button>
   <button class="ghost" onclick="requestNotify()">🔔 Bildirim Aç</button>
   <button class="ghost" onclick="moveTodayToTomorrow()">Bugünkü kalanları yarına aktar</button>
+  <div class="smart-actions">
+    <button class="success" onclick="createSmartPlan()">Akıllı Gün Planı</button>
+    <button class="ghost" onclick="exportNovaData()">Yedek Al</button>
+  </div>
 
   <div class="card ai-box">
-    <h3>🤖 AI Asistan (Gemini Canlı)</h3>
+    <h3>🤖 AI Asistan</h3>
     <textarea id="aiInput" placeholder="Örn: bugün kuryelikte çok yoruldum kod çalışayım mı?"></textarea>
     <button onclick="askAI()">AI'ya Sor</button>
     <div id="aiResult" class="ai-result">Cevap bekliyor...</div>
@@ -356,14 +389,17 @@ button:hover{transform:translateY(-2px)}
 </div>
 
 <script>
-let tasks=JSON.parse(localStorage.getItem("nova_tasks_v2"))||[];
-let notes=JSON.parse(localStorage.getItem("nova_notes_v2"))||[];
-let sites=JSON.parse(localStorage.getItem("nova_sites_v2"))||[];
+const STORAGE_KEYS={
+  tasks:"nova_tasks_v2",
+  notes:"nova_notes_v2",
+  sites:"nova_sites_v2"
+};
+
+let tasks=readStorage(STORAGE_KEYS.tasks);
+let notes=readStorage(STORAGE_KEYS.notes);
+let sites=readStorage(STORAGE_KEYS.sites);
 let editingId=null;
 let currentTab="today";
-
-// API ANAHTARI ENTEGRASYONU
-const GEMINI_API_KEY = "AIzaSyC7xTGJRZdevpyoApaZFLLBtOJAzg-dWnQ";
 
 const now=new Date();
 const todayISO=toISO(now);
@@ -380,10 +416,24 @@ function toISO(d){
 
 function val(id){return document.getElementById(id).value.trim()}
 
+function readStorage(key){
+  try{
+    const parsed=JSON.parse(localStorage.getItem(key));
+    return Array.isArray(parsed)?parsed:[];
+  }catch(error){
+    console.warn("Nova Flow veri okuma hatası:",key,error);
+    return [];
+  }
+}
+
+function makeId(){
+  return Date.now()+Math.floor(Math.random()*1000);
+}
+
 function saveAll(){
-  localStorage.setItem("nova_tasks_v2",JSON.stringify(tasks));
-  localStorage.setItem("nova_notes_v2",JSON.stringify(notes));
-  localStorage.setItem("nova_sites_v2",JSON.stringify(sites));
+  localStorage.setItem(STORAGE_KEYS.tasks,JSON.stringify(tasks));
+  localStorage.setItem(STORAGE_KEYS.notes,JSON.stringify(notes));
+  localStorage.setItem(STORAGE_KEYS.sites,JSON.stringify(sites));
 }
 
 function requestNotify(){
@@ -401,7 +451,7 @@ function saveTask(){
     editingId=null;
     document.getElementById("saveBtn").innerText="+ Görev Ekle";
   }else{
-    tasks.push({id:Date.now(),title,note,date,time,priority,category,project,remind,done:false,notified:false});
+    tasks.push({id:makeId(),title,note,date,time,priority,category,project,remind,done:false,notified:false,createdAt:new Date().toISOString()});
   }
 
   saveAll();clearForm();render();
@@ -421,7 +471,7 @@ function clearForm(){
 function quickNote(){
   const text=val("note")||val("title");
   if(!text)return alert("Not yazman lazım");
-  notes.unshift({id:Date.now(),text,created:new Date().toLocaleString("tr-TR")});
+  notes.unshift({id:makeId(),text,created:new Date().toLocaleString("tr-TR")});
   saveAll();clearForm();render();
 }
 
@@ -443,7 +493,8 @@ function render(){
   if(currentTab==="sites"){renderSites(box);return}
   if(currentTab==="stats"){renderStatsPage(box);return}
 
-  box.innerHTML=list.length?list.map(taskHTML).join(""):`<div class="empty">Bugün tertemiz kanka 😎</div>`;
+  const focusPanel=currentTab==="today"?renderFocusPanel(list):"";
+  box.innerHTML=list.length?focusPanel+list.map(taskHTML).join(""):`<div class="empty">Bugün tertemiz kanka 😎</div>`;
 }
 
 function taskHTML(t){
@@ -495,6 +546,79 @@ function moveTodayToTomorrow(){
   saveAll();render();
 }
 
+function getTaskDateTime(t){
+  if(!t.date)return null;
+  return new Date(`${t.date}T${t.time||"23:59"}`);
+}
+
+function priorityWeight(priority){
+  return priority==="Yüksek"?35:priority==="Orta"?20:10;
+}
+
+function taskScore(t){
+  const due=getTaskDateTime(t);
+  const minutesLeft=due?Math.round((due-new Date())/60000):9999;
+  const urgency=minutesLeft<0?45:minutesLeft<=120?30:minutesLeft<=360?18:5;
+  const projectBoost=t.project?8:0;
+  return priorityWeight(t.priority)+urgency+projectBoost;
+}
+
+function getTodayOpenTasks(){
+  return tasks
+    .filter(t=>t.date===todayISO&&!t.done)
+    .sort((a,b)=>taskScore(b)-taskScore(a));
+}
+
+function renderFocusPanel(list){
+  const open=list.filter(t=>!t.done).sort((a,b)=>taskScore(b)-taskScore(a));
+  const done=list.filter(t=>t.done).length;
+  const next=open[0];
+  const high=open.filter(t=>t.priority==="Yüksek").length;
+  const estimatedMinutes=open.length*35;
+
+  return `
+  <div class="card focus-card">
+    <h3>Odak Paneli</h3>
+    <div class="insight">
+      <div><b>${open.length}</b><span class="tiny">Açık görev</span></div>
+      <div><b>${done}</b><span class="tiny">Bugün biten</span></div>
+      <div><b>${estimatedMinutes} dk</b><span class="tiny">Tahmini odak süresi</span></div>
+    </div>
+    ${next?`<div class="meta">Sıradaki en mantıklı hamle: <b>${escapeHTML(next.title)}</b>${high?` · ${high} yüksek öncelik var`:""}</div>`:`<div class="meta">Bugün temiz. Mersin sıcağında bile sistem çalışıyor Arda.</div>`}
+  </div>`;
+}
+
+function createSmartPlan(){
+  const open=getTodayOpenTasks();
+  if(!open.length){alert("Bugün açık görev yok Arda, tertemiz gidiyorsun.");return}
+
+  const plan=open.slice(0,5).map((t,i)=>`${i+1}. ${t.title} (${t.priority}${t.time?`, ${t.time}`:""})`).join("\n");
+  notes.unshift({
+    id:makeId(),
+    text:`Akıllı Gün Planı\n${plan}\n\nMini taktik: önce en yüksek puanlı işi bitir, sonra 10 dakika mola ver.`,
+    created:new Date().toLocaleString("tr-TR")
+  });
+  saveAll();
+  alert("Akıllı gün planı Notlar bölümüne eklendi.");
+  render();
+}
+
+function exportNovaData(){
+  const backup={
+    exportedAt:new Date().toISOString(),
+    tasks,
+    notes,
+    sites
+  };
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download=`nova-flow-yedek-${todayISO}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 function renderSites(box){
   box.innerHTML=`
   <div class="card">
@@ -516,7 +640,8 @@ function addSite(){
   let url = urlVal;
   if(!name||!url)return alert("Site adı ve URL lazım");
   if(!url.startsWith("http"))url="https://"+url;
-  sites.unshift({id:Date.now(),name,url,platform,created:new Date().toLocaleDateString("tr-TR"),deploys:0,notes:[]});
+  try{new URL(url)}catch(error){alert("Geçerli bir URL yazman lazım");return}
+  sites.unshift({id:makeId(),name,url,platform,created:new Date().toLocaleDateString("tr-TR"),deploys:0,notes:[]});
   saveAll();render();
 }
 
@@ -556,7 +681,7 @@ function addSiteNote(id){
   sites=sites.map(s=>s.id===id?{...s,notes:[{text,date:new Date().toLocaleString("tr-TR")},...(s.notes||[])]}:s);
   saveAll();render();
 }
-function deleteSiteNote(id,i){sites=sites.map(s=>{if(s.id===id)s.notes.splice(i,1);return s});saveAll();render()}
+function deleteSiteNote(id,i){sites=sites.map(s=>s.id===id?{...s,notes:(s.notes||[]).filter((_,index)=>index!==i)}:s);saveAll();render()}
 
 function renderNotes(box){
   box.innerHTML=notes.length?notes.map(n=>`
@@ -599,55 +724,62 @@ function renderStats(){
 function renderStatsPage(box){
   const total=tasks.length, done=tasks.filter(t=>t.done).length;
   const percent=total?Math.round(done/total*100):0;
+  const openToday=getTodayOpenTasks();
+  const categoryMap=tasks.reduce((acc,t)=>({...acc,[t.category]:(acc[t.category]||0)+1}),{});
+  const topCategory=Object.entries(categoryMap).sort((a,b)=>b[1]-a[1])[0];
   box.innerHTML=`<div class="card"><h3>📊 Genel İstatistik</h3>
-  <div class="meta">Toplam görev: ${total}</div>
-  <div class="meta">Tamamlanan: ${done}</div>
-  <div class="meta">Verimlilik: ${percent}%</div>
-  <div class="meta">Kayıtlı site: ${sites.length}</div></div>`;
+  <div class="insight">
+    <div><b>${total}</b><span class="tiny">Toplam görev</span></div>
+    <div><b>${done}</b><span class="tiny">Tamamlanan</span></div>
+    <div><b>${percent}%</b><span class="tiny">Verimlilik</span></div>
+  </div>
+  <div class="meta">Kayıtlı site: ${sites.length}</div>
+  <div class="meta">Bugünkü açık iş: ${openToday.length}</div>
+  <div class="meta">En yoğun kategori: ${topCategory?`${escapeHTML(topCategory[0])} (${topCategory[1]})`:"Henüz veri yok"}</div></div>`;
 }
 
-// GEMINI API FONKSİYONU
 async function askAI() {
   const input = val("aiInput");
   const result = document.getElementById("aiResult");
+  const askButton = document.querySelector(".ai-box button");
 
   if(!input) return alert("AI'ya bir şey yaz kanka");
 
   result.innerText = "🤖 Nova Flow düşüncelerini işliyor...";
+  if(askButton) askButton.disabled=true;
 
   const systemPrompt = `Sen Nova Flow isimli bir üretkenlik uygulamasının asistanısın. 
   Kullanıcının adı Mehmet Arda Doğan. Mersin'de yaşıyor. 
   Gaziantep Şahinbey doğumlu, Yozgat Bozok Üniversitesi'nde Bilgisayar Programcılığı okuyor. 
   Aynı zamanda Anadolu Üniversitesi'nde Tıbbi Sekreterlik okuyor. 
   Ek iş olarak kuryelik yapıyor. Python, Flutter ve Web Geliştirme ile ilgileniyor.
-  Saidem isminde bir sevgilisi var (9 Ekim 2024 tanışma tarihleri).
-  Delivera Express ve Mehmet Arda Studio isimli projeleri var.
+  Mehmet Arda Studio için portfolyo, vitrin ve üretkenlik odaklı öneriler üret.
   Kullanıcıya ismiyle hitap et, samimi, Mersinli bir dost gibi konuş ve motive edici cevaplar ver. 
-  Kısa ve net ol.`;
+  Hassas veri, API anahtarı veya deployment komutu isteme. Kısa ve net ol.`;
 
   try {
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+    const response = await fetch("/api/ai", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{
-          parts: [{ text: `${systemPrompt}\n\nKullanıcı mesajı: ${input}` }]
-        }]
+        prompt:`${systemPrompt}\n\nKullanıcı mesajı: ${input}`
       })
     });
 
     const data = await response.json();
     
-    if (data.candidates && data.candidates[0].content.parts[0].text) {
-      result.innerText = data.candidates[0].content.parts[0].text;
+    if (response.ok && data.text) {
+      result.innerText = data.text;
     } else {
       console.error(data);
-      result.innerText = "Hata oluştu. API anahtarını veya internetini kontrol et.";
+      result.innerText = data.error || "AI cevabı alınamadı. API ayarını kontrol et.";
     }
 
   } catch (error) {
     console.error(error);
     result.innerText = "Bağlantı hatası: " + error.message;
+  } finally {
+    if(askButton) askButton.disabled=false;
   }
   
   document.getElementById("aiInput").value = "";

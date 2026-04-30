@@ -7,9 +7,14 @@ module.exports = async function handler(req, res) {
 
   try {
     const { prompt } = req.body || {};
+    const cleanPrompt = typeof prompt === "string" ? prompt.trim() : "";
 
-    if (!prompt) {
+    if (!cleanPrompt) {
       return res.status(400).json({ error: "Prompt boş geldi" });
+    }
+
+    if (cleanPrompt.length > 6000) {
+      return res.status(413).json({ error: "Prompt çok uzun. Biraz kısaltıp tekrar dene." });
     }
 
     if (!process.env.OPENAI_API_KEY) {
@@ -24,7 +29,7 @@ module.exports = async function handler(req, res) {
       },
       body: JSON.stringify({
         model: "gpt-4.1-mini",
-        input: prompt
+        input: cleanPrompt
       })
     });
 
