@@ -1,97 +1,368 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>NOVA FLOW</title>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&display=swap');
 
-*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Arial,sans-serif}
+
+:root{
+  --bg:#020617;
+  --panel:rgba(15,23,42,.72);
+  --panel2:rgba(30,41,59,.52);
+  --line:rgba(255,255,255,.13);
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --cyan:#22d3ee;
+  --purple:#7c3aed;
+  --gold:#facc15;
+  --red:#ef4444;
+}
 
 body{
-background:#020617;
-color:white;
-padding:15px;
-overflow-x:hidden;
+  min-height:100vh;
+  color:var(--text);
+  padding:22px;
+  background:
+    radial-gradient(circle at 15% 10%,rgba(124,58,237,.35),transparent 30%),
+    radial-gradient(circle at 85% 20%,rgba(34,211,238,.28),transparent 30%),
+    linear-gradient(135deg,#020617,#050816 45%,#0f172a);
+  overflow-x:hidden;
 }
 
-/* yıldızlar */
 .stars{
-position:fixed;
-top:0;left:0;width:100%;height:100%;
-background:url('https://www.transparenttextures.com/patterns/stardust.png');
-animation:move 60s linear infinite;
-z-index:-1;
-opacity:0.4;
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background-image:
+    radial-gradient(1px 1px at 20px 40px,#fff,transparent),
+    radial-gradient(1px 1px at 120px 160px,#93c5fd,transparent),
+    radial-gradient(1.4px 1.4px at 220px 90px,#fff,transparent),
+    radial-gradient(1px 1px at 300px 230px,#facc15,transparent);
+  background-size:330px 330px;
+  animation:stars 60s linear infinite;
+  opacity:.35;
 }
 
-@keyframes move{
-from{transform:translateY(0)}
-to{transform:translateY(-500px)}
+@keyframes stars{
+  from{transform:translateY(0)}
+  to{transform:translateY(-500px)}
 }
 
-/* kart */
-.card{
-background:rgba(255,255,255,0.05);
-backdrop-filter:blur(15px);
-border:1px solid rgba(255,255,255,0.1);
-border-radius:20px;
-padding:15px;
-margin-bottom:10px;
+.app{max-width:1180px;margin:auto}
+
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:18px;
 }
 
-/* buton */
+.logo h1{
+  font-size:42px;
+  font-weight:900;
+  letter-spacing:-2px;
+  background:linear-gradient(135deg,#fff,var(--cyan),var(--gold));
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.logo p{color:var(--muted);margin-top:4px}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+
+.stat,.panel,.card,.day{
+  background:var(--panel);
+  border:1px solid var(--line);
+  backdrop-filter:blur(22px);
+  box-shadow:0 25px 80px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+.stat{
+  border-radius:22px;
+  padding:14px;
+  text-align:center;
+}
+
+.stat b{font-size:23px}
+.stat span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+
+.layout{
+  display:grid;
+  grid-template-columns:380px 1fr;
+  gap:16px;
+}
+
+.panel{border-radius:30px;padding:18px}
+
+.title{
+  font-size:20px;
+  font-weight:900;
+  margin:12px 0 10px;
+}
+
+input,select,textarea{
+  width:100%;
+  border:1px solid rgba(255,255,255,.12);
+  outline:none;
+  background:rgba(2,6,23,.55);
+  color:white;
+  border-radius:18px;
+  padding:14px;
+  margin-bottom:9px;
+  font-size:14px;
+}
+
+textarea{height:84px;resize:none}
+
+input:focus,select:focus,textarea:focus{
+  border-color:rgba(34,211,238,.6);
+  box-shadow:0 0 0 4px rgba(34,211,238,.1);
+}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
 button{
-width:100%;
-padding:12px;
-border:none;
-border-radius:15px;
-background:linear-gradient(135deg,#7c3aed,#22d3ee);
-color:white;
-font-weight:800;
-margin-top:5px;
+  border:none;
+  border-radius:18px;
+  padding:13px;
+  font-weight:900;
+  color:white;
+  cursor:pointer;
+  background:linear-gradient(135deg,var(--purple),var(--cyan));
+  transition:.18s;
+  margin-bottom:8px;
 }
 
-input,select{
-width:100%;
-padding:12px;
-border-radius:15px;
-border:none;
-background:#0f172a;
-color:white;
-margin-bottom:5px;
+button:hover{transform:translateY(-2px)}
+
+.ghost{background:rgba(255,255,255,.09)}
+.danger{background:rgba(239,68,68,.28)}
+
+.tabs{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:8px;
+  margin-bottom:14px;
 }
 
-/* mobil */
-@media(max-width:600px){
-body{padding:10px}
+.tab{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.1);
 }
 
+.tab.active{background:linear-gradient(135deg,var(--purple),var(--cyan))}
+
+.card{
+  border-radius:24px;
+  padding:16px;
+  margin-bottom:11px;
+}
+
+.card h3{font-size:17px;margin-bottom:4px}
+
+.meta{
+  color:#cbd5e1;
+  font-size:13px;
+  line-height:1.45;
+  margin-top:5px;
+  word-break:break-word;
+}
+
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+
+.pill{
+  font-size:12px;
+  padding:7px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.08);
+}
+
+.actions,.site-actions{
+  display:grid;
+  gap:7px;
+  margin-top:12px;
+}
+
+.actions{grid-template-columns:repeat(4,1fr)}
+.site-actions{grid-template-columns:repeat(3,1fr)}
+
+.done{opacity:.55}
+.overdue{border-color:#fb7185}
+
+.empty{
+  border:1px dashed rgba(255,255,255,.2);
+  border-radius:22px;
+  padding:26px;
+  color:var(--muted);
+  text-align:center;
+}
+
+.week{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  margin-top:8px;
+}
+
+.day{
+  border-radius:20px;
+  padding:12px;
+  min-height:105px;
+}
+
+.mini{
+  margin-top:7px;
+  font-size:12px;
+  padding:7px;
+  border-radius:12px;
+  background:rgba(255,255,255,.08);
+}
+
+.ai-box{
+  background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(34,211,238,.13));
+}
+
+.ai-result{
+  margin-top:10px;
+  white-space:pre-wrap;
+  color:#e2e8f0;
+  line-height:1.55;
+}
+
+.note{
+  margin-top:8px;
+  padding:10px;
+  border-radius:14px;
+  background:rgba(255,255,255,.07);
+}
+
+@media(max-width:900px){
+  body{padding:13px}
+  .header{display:block}
+  .stats{margin-top:14px;grid-template-columns:repeat(2,1fr)}
+  .layout{grid-template-columns:1fr}
+  .week{grid-template-columns:repeat(2,1fr)}
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  .actions,.site-actions{grid-template-columns:1fr 1fr}
+  .logo h1{font-size:34px}
+}
+
+@media(max-width:520px){
+  body{padding:10px}
+  .panel{padding:14px;border-radius:24px}
+  .stats,.grid2,.week,.tabs,.actions,.site-actions{grid-template-columns:1fr}
+  .logo h1{font-size:31px}
+}
 </style>
 </head>
 
 <body>
-
 <div class="stars"></div>
 
-<h2>NOVA FLOW 🚀</h2>
+<div class="app">
+<header class="header">
+  <div class="logo">
+    <h1>NOVA FLOW 🚀</h1>
+    <p id="todayText"></p>
+  </div>
 
-<div class="card">
-<input id="title" placeholder="Görev">
-<input id="date" type="date">
-<input id="time" type="time">
+  <div class="stats">
+    <div class="stat"><b id="todayCount">0</b><span>Bugün</span></div>
+    <div class="stat"><b id="doneCount">0</b><span>Tamamlandı</span></div>
+    <div class="stat"><b id="score">0%</b><span>Verimlilik</span></div>
+    <div class="stat"><b id="deployCount">0</b><span>Deploy</span></div>
+  </div>
+</header>
 
-<button onclick="addTask()">+ Görev Ekle</button>
-<button onclick="requestNotify()">🔔 Bildirim Aç</button>
+<div class="layout">
+<section class="panel">
+  <div class="title">Yeni Görev</div>
+
+  <input id="title" placeholder="Görev başlığı">
+  <textarea id="note" placeholder="Açıklama veya hızlı not"></textarea>
+
+  <div class="grid2">
+    <input id="date" type="date">
+    <input id="time" type="time">
+  </div>
+
+  <div class="grid2">
+    <select id="priority">
+      <option value="Yüksek">🔥 Yüksek</option>
+      <option value="Orta" selected>⚡ Orta</option>
+      <option value="Düşük">🌱 Düşük</option>
+    </select>
+
+    <select id="category">
+      <option value="Kod">💻 Kod</option>
+      <option value="Okul">📚 Okul</option>
+      <option value="İş">🛵 İş</option>
+      <option value="Kişisel">✨ Kişisel</option>
+    </select>
+  </div>
+
+  <input id="project" placeholder="Proje adı">
+
+  <select id="remind">
+    <option value="0">Tam saatinde bildir</option>
+    <option value="5">5 dk önce bildir</option>
+    <option value="10">10 dk önce bildir</option>
+    <option value="30">30 dk önce bildir</option>
+  </select>
+
+  <button id="saveBtn" onclick="saveTask()">+ Görev Ekle</button>
+  <button class="ghost" onclick="quickNote()">⚡ Hızlı Not Kaydet</button>
+  <button class="ghost" onclick="requestNotify()">🔔 Bildirim Aç</button>
+  <button class="ghost" onclick="moveTodayToTomorrow()">Bugünkü kalanları yarına aktar</button>
+
+  <div class="card ai-box">
+    <h3>🤖 AI Asistan</h3>
+    <textarea id="aiInput" placeholder="Örn: bugün ders çalışacağım kod yazacağım bana plan çıkar"></textarea>
+    <button onclick="askAI()">AI'ya Sor</button>
+    <div id="aiResult" class="ai-result"></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('today',this)">Bugün</button>
+    <button class="tab" onclick="setTab('upcoming',this)">Yaklaşan</button>
+    <button class="tab" onclick="setTab('notes',this)">Notlar</button>
+    <button class="tab" onclick="setTab('sites',this)">Sitelerim</button>
+    <button class="tab" onclick="setTab('stats',this)">İstatistik</button>
+  </div>
+
+  <div id="content"></div>
+
+  <div class="title">Haftalık Plan</div>
+  <div class="week" id="week"></div>
+</section>
+</div>
 </div>
 
-<div id="tasks"></div>
-
 <script>
+let tasks=JSON.parse(localStorage.getItem("nova_tasks_v2"))||[];
+let notes=JSON.parse(localStorage.getItem("nova_notes_v2"))||[];
+let sites=JSON.parse(localStorage.getItem("nova_sites_v2"))||[];
+let editingId=null;
+let currentTab="today";
 
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+const now=new Date();
+const todayISO=toISO(now);
+
+document.getElementById("date").value=todayISO;
+document.getElementById("todayText").innerText=now.toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 
 function toISO(d){
   const y=d.getFullYear();
@@ -100,100 +371,276 @@ function toISO(d){
   return `${y}-${m}-${day}`;
 }
 
-document.getElementById("date").value = toISO(new Date());
+function val(id){return document.getElementById(id).value.trim()}
 
-function save(){
-  localStorage.setItem("tasks",JSON.stringify(tasks));
+function saveAll(){
+  localStorage.setItem("nova_tasks_v2",JSON.stringify(tasks));
+  localStorage.setItem("nova_notes_v2",JSON.stringify(notes));
+  localStorage.setItem("nova_sites_v2",JSON.stringify(sites));
 }
 
-function addTask(){
-  const title = document.getElementById("title").value;
-  const date = document.getElementById("date").value;
-  const time = document.getElementById("time").value;
+function requestNotify(){
+  if(!("Notification" in window)){alert("Bildirim desteklenmiyor");return}
+  Notification.requestPermission().then(p=>alert(p==="granted"?"Bildirim açıldı 🔔":"Bildirim izni verilmedi"));
+}
 
-  if(!title) return alert("Görev yaz kanka");
+function saveTask(){
+  const title=val("title"),note=val("note"),date=val("date"),time=val("time");
+  const priority=val("priority"),category=val("category"),project=val("project"),remind=Number(val("remind"));
+  if(!title)return alert("Başlık lazım kanka");
 
-  tasks.push({
-    id:Date.now(),
-    title,date,time,
-    done:false,
-    notified:false
-  });
+  if(editingId){
+    tasks=tasks.map(t=>t.id===editingId?{...t,title,note,date,time,priority,category,project,remind,notified:false}:t);
+    editingId=null;
+    document.getElementById("saveBtn").innerText="+ Görev Ekle";
+  }else{
+    tasks.push({id:Date.now(),title,note,date,time,priority,category,project,remind,done:false,notified:false});
+  }
 
-  save();
+  saveAll();clearForm();render();
+}
+
+function clearForm(){
+  ["title","note","project","time"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("date").value=todayISO;
+  document.getElementById("priority").value="Orta";
+  document.getElementById("category").value="Kod";
+  document.getElementById("remind").value="0";
+}
+
+function quickNote(){
+  const text=val("note")||val("title");
+  if(!text)return alert("Not yazman lazım");
+  notes.unshift({id:Date.now(),text,created:new Date().toLocaleString("tr-TR")});
+  saveAll();clearForm();render();
+}
+
+function setTab(tab,btn){
+  currentTab=tab;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
   render();
 }
 
 function render(){
-  const box = document.getElementById("tasks");
+  renderStats();renderWeek();
+  const box=document.getElementById("content");
+  let list=[...tasks].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
 
-  if(tasks.length==0){
-    box.innerHTML="<div class='card'>Boş 😎</div>";
-    return;
-  }
+  if(currentTab==="today")list=list.filter(t=>t.date===todayISO);
+  if(currentTab==="upcoming")list=list.filter(t=>t.date>=todayISO);
+  if(currentTab==="notes"){renderNotes(box);return}
+  if(currentTab==="sites"){renderSites(box);return}
+  if(currentTab==="stats"){renderStatsPage(box);return}
 
-  box.innerHTML = tasks.map(t=>`
-    <div class="card">
-      <b>${t.done?"✅":"⬜"} ${t.title}</b>
-      <div>${t.date} ${t.time}</div>
+  box.innerHTML=list.length?list.map(taskHTML).join(""):`<div class="empty">Bugün tertemiz kanka 😎</div>`;
+}
 
-      <button onclick="done(${t.id})">Tamamla</button>
-      <button onclick="del(${t.id})">Sil</button>
+function taskHTML(t){
+  const overdue=isOverdue(t);
+  return `
+  <div class="card ${t.done?"done":""} ${overdue?"overdue":""}">
+    <h3>${t.done?"✅":"⬜"} ${escapeHTML(t.title)}</h3>
+    <div class="meta">${t.date} ${t.time||"Saat yok"} ${overdue?"· 🚨 Gecikti":""}</div>
+    ${t.note?`<div class="meta">${escapeHTML(t.note)}</div>`:""}
+    <div class="pills">
+      <span class="pill">${t.priority}</span>
+      <span class="pill">${t.category}</span>
+      ${t.project?`<span class="pill">📁 ${escapeHTML(t.project)}</span>`:""}
+      <span class="pill">🔔 ${t.remind===0?"tam saatinde":t.remind+" dk önce"}</span>
     </div>
-  `).join("");
+    <div class="actions">
+      <button class="ghost" onclick="toggleDone(${t.id})">${t.done?"Geri Al":"Tikle"}</button>
+      <button class="ghost" onclick="editTask(${t.id})">Düzenle</button>
+      <button class="ghost" onclick="snooze(${t.id})">10 dk Ertele</button>
+      <button class="danger" onclick="deleteTask(${t.id})">Sil</button>
+    </div>
+  </div>`;
 }
 
-function done(id){
-  tasks = tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
-  save();render();
+function toggleDone(id){tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);saveAll();render()}
+function deleteTask(id){if(confirm("Silelim mi?")){tasks=tasks.filter(t=>t.id!==id);saveAll();render()}}
+
+function editTask(id){
+  const t=tasks.find(x=>x.id===id);if(!t)return;
+  editingId=id;
+  ["title","note","date","time","priority","category","project","remind"].forEach(k=>document.getElementById(k).value=t[k]??"");
+  document.getElementById("saveBtn").innerText="Değişiklikleri Kaydet";
+  scrollTo({top:0,behavior:"smooth"});
 }
 
-function del(id){
-  tasks = tasks.filter(t=>t.id!==id);
-  save();render();
+function snooze(id){
+  const d=new Date(Date.now()+10*60000);
+  tasks=tasks.map(t=>t.id===id?{...t,date:toISO(d),time:d.toTimeString().slice(0,5),notified:false}:t);
+  saveAll();render();
 }
 
-/* bildirim */
+function moveTodayToTomorrow(){
+  const tmr=new Date();tmr.setDate(tmr.getDate()+1);
+  const iso=toISO(tmr);
+  tasks=tasks.map(t=>t.date===todayISO&&!t.done?{...t,date:iso,notified:false}:t);
+  saveAll();render();
+}
 
-function requestNotify(){
-  if("Notification" in window){
-    Notification.requestPermission();
+function renderSites(box){
+  box.innerHTML=`
+  <div class="card">
+    <h3>🔥 Web Sayfam Motivasyon Paneli</h3>
+    <div class="meta">Sitelerini ekle, deploy sayacı tut, not bırak. Kendine kanıt deposu gibi düşün.</div>
+  </div>
+  <input id="siteName" placeholder="Site adı mesela ArdaShop">
+  <input id="siteURL" placeholder="https://www.ardashop.site">
+  <select id="sitePlatform">
+    <option>Vercel</option><option>Render</option><option>Netlify</option><option>Railway</option><option>GitHub Pages</option>
+  </select>
+  <button onclick="addSite()">+ Site Ekle</button>
+  <div class="title">Web Sitelerim</div>
+  ${sites.length?sites.map(siteCard).join(""):`<div class="empty">Henüz site yok 🔥</div>`}`;
+}
+
+function addSite(){
+  const name=document.getElementById("siteName").value.trim();
+  let url=document.getElementById("siteURL").value.trim();
+  const platform=document.getElementById("sitePlatform").value;
+  if(!name||!url)return alert("Site adı ve URL lazım");
+  if(!url.startsWith("http"))url="https://"+url;
+  sites.unshift({id:Date.now(),name,url,platform,created:new Date().toLocaleDateString("tr-TR"),deploys:0,notes:[]});
+  saveAll();render();
+}
+
+function siteCard(s){
+  return `
+  <div class="card">
+    <h3>🚀 ${escapeHTML(s.name)}</h3>
+    <div class="meta">🌐 ${escapeHTML(s.url)}</div>
+    <div class="meta">⚙️ ${escapeHTML(s.platform)} · 📅 ${s.created}</div>
+    <div class="pills">
+      <span class="pill">🚀 Deploy ${s.deploys||0}</span>
+      <span class="pill">📝 Not ${s.notes?s.notes.length:0}</span>
+    </div>
+    <div class="site-actions">
+      <button onclick="openSite('${encodeURIComponent(s.url)}')">Aç</button>
+      <button class="ghost" onclick="addDeploy(${s.id})">Deploy +1</button>
+      <button class="danger" onclick="deleteSite(${s.id})">Sil</button>
+    </div>
+    <input id="siteNote_${s.id}" placeholder="Bugün ne yaptın?">
+    <button class="ghost" onclick="addSiteNote(${s.id})">+ Not Ekle</button>
+    ${s.notes?.length?s.notes.map((n,i)=>`
+      <div class="note">
+        <div>${escapeHTML(n.text)}</div>
+        <div class="meta">${n.date}</div>
+        <button class="danger" onclick="deleteSiteNote(${s.id},${i})">Notu Sil</button>
+      </div>`).join(""):`<div class="meta">Henüz not yok</div>`}
+  </div>`;
+}
+
+function openSite(u){window.open(decodeURIComponent(u),"_blank")}
+function addDeploy(id){sites=sites.map(s=>s.id===id?{...s,deploys:(s.deploys||0)+1,notes:[{text:"Deploy yapıldı",date:new Date().toLocaleString("tr-TR")},...(s.notes||[])]}:s);saveAll();render()}
+function deleteSite(id){if(confirm("Site silinsin mi?")){sites=sites.filter(s=>s.id!==id);saveAll();render()}}
+function addSiteNote(id){
+  const input=document.getElementById("siteNote_"+id);
+  const text=input.value.trim();if(!text)return alert("Not yaz");
+  sites=sites.map(s=>s.id===id?{...s,notes:[{text,date:new Date().toLocaleString("tr-TR")},...(s.notes||[])]}:s);
+  saveAll();render();
+}
+function deleteSiteNote(id,i){sites=sites.map(s=>{if(s.id===id)s.notes.splice(i,1);return s});saveAll();render()}
+
+function renderNotes(box){
+  box.innerHTML=notes.length?notes.map(n=>`
+  <div class="card">
+    <div>${escapeHTML(n.text)}</div>
+    <div class="meta">${n.created}</div>
+    <div class="actions">
+      <button class="ghost" onclick="noteToTask(${n.id})">Göreve Çevir</button>
+      <button class="danger" onclick="deleteNote(${n.id})">Sil</button>
+    </div>
+  </div>`).join(""):`<div class="empty">Hızlı not yok</div>`;
+}
+
+function noteToTask(id){const n=notes.find(x=>x.id===id);if(!n)return;document.getElementById("title").value=n.text;notes=notes.filter(x=>x.id!==id);saveAll();render()}
+function deleteNote(id){notes=notes.filter(n=>n.id!==id);saveAll();render()}
+
+function renderWeek(){
+  const week=document.getElementById("week");let html="";
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()+i);
+    const iso=toISO(d);
+    const dayTasks=tasks.filter(t=>t.date===iso);
+    html+=`<div class="day"><b>${d.toLocaleDateString("tr-TR",{weekday:"short",day:"numeric"})}</b>
+    ${dayTasks.length?dayTasks.slice(0,4).map(t=>`<div class="mini">${t.done?"✅":"•"} ${escapeHTML(t.title)}</div>`).join(""):`<div class="mini">Boş</div>`}</div>`;
+  }
+  week.innerHTML=html;
+}
+
+function renderStats(){
+  const todayTasks=tasks.filter(t=>t.date===todayISO);
+  const done=todayTasks.filter(t=>t.done).length;
+  const score=todayTasks.length?Math.round(done/todayTasks.length*100):0;
+  const deploys=sites.reduce((a,s)=>a+(s.deploys||0),0);
+  document.getElementById("todayCount").innerText=todayTasks.length;
+  document.getElementById("doneCount").innerText=done;
+  document.getElementById("score").innerText=score+"%";
+  document.getElementById("deployCount").innerText=deploys;
+}
+
+function renderStatsPage(box){
+  const total=tasks.length, done=tasks.filter(t=>t.done).length;
+  const percent=total?Math.round(done/total*100):0;
+  box.innerHTML=`<div class="card"><h3>📊 Genel İstatistik</h3>
+  <div class="meta">Toplam görev: ${total}</div>
+  <div class="meta">Tamamlanan: ${done}</div>
+  <div class="meta">Verimlilik: ${percent}%</div>
+  <div class="meta">Kayıtlı site: ${sites.length}</div></div>`;
+}
+
+async function askAI(){
+  const input=val("aiInput");
+  if(!input)return alert("AI'ya bir şey yaz kanka");
+  const result=document.getElementById("aiResult");
+  result.innerText="Düşünüyor...";
+
+  try{
+    const res=await fetch("/api/ai",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        prompt:`Sen NOVA FLOW isimli günlük planlayıcı uygulamasının Türkçe AI asistanısın.
+Kullanıcıya kısa, net, uygulanabilir cevap ver.
+Görevleri planla, önceliklendir, kod/proje önerileri çıkar.
+Kullanıcı mesajı: ${input}`
+      })
+    });
+    const data=await res.json();
+    result.innerText=data.text||data.error||"Cevap alınamadı";
+  }catch(e){
+    result.innerText="AI bağlantı hatası: "+e.message;
   }
 }
+
+function isOverdue(t){if(t.done||!t.date||!t.time)return false;return new Date(`${t.date}T${t.time}`)<new Date()}
 
 function checkNotifications(){
-  let now = new Date();
-
+  let changed=false;
+  const n=new Date();
   tasks.forEach(t=>{
-    if(t.done||t.notified||!t.time)return;
-
-    let target = new Date(`${t.date}T${t.time}`);
-
-    if(now >= target){
-      if(Notification.permission==="granted"){
-        new Notification("NOVA FLOW",{
-          body:t.title
-        });
-      }else{
-        alert("🔔 "+t.title);
-      }
-
-      if(navigator.vibrate){
-        navigator.vibrate([200,100,200]);
-      }
-
-      t.notified=true;
+    if(t.done||t.notified||!t.date||!t.time)return;
+    const target=new Date(`${t.date}T${t.time}`);
+    target.setMinutes(target.getMinutes()-Number(t.remind||0));
+    if(n>=target){
+      if("Notification" in window&&Notification.permission==="granted"){
+        new Notification("NOVA FLOW Hatırlatma 🔔",{body:`${t.title} zamanı yaklaştı`});
+      }else alert("🔔 "+t.title);
+      if(navigator.vibrate)navigator.vibrate([250,100,250]);
+      t.notified=true;changed=true;
     }
   });
-
-  save();
+  if(changed)saveAll();
 }
 
-setInterval(checkNotifications,5000);
+function escapeHTML(str){return String(str).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
 
+setInterval(checkNotifications,8000);
 render();
-
 </script>
-
 </body>
 </html>
