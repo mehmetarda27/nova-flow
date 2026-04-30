@@ -239,6 +239,9 @@ button:hover{transform:translateY(-2px)}
   line-height:1.55;
   font-size: 14px;
   font-style: italic;
+  padding: 10px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 12px;
 }
 
 .note{
@@ -328,10 +331,10 @@ button:hover{transform:translateY(-2px)}
   <button class="ghost" onclick="moveTodayToTomorrow()">Bugünkü kalanları yarına aktar</button>
 
   <div class="card ai-box">
-    <h3>🤖 AI Asistan</h3>
-    <textarea id="aiInput" placeholder="Örn: bugün ders çalışacağım kod yazacağım bana plan çıkar"></textarea>
+    <h3>🤖 AI Asistan (Gemini Canlı)</h3>
+    <textarea id="aiInput" placeholder="Örn: bugün kuryelikte çok yoruldum kod çalışayım mı?"></textarea>
     <button onclick="askAI()">AI'ya Sor</button>
-    <div id="aiResult" class="ai-result"></div>
+    <div id="aiResult" class="ai-result">Cevap bekliyor...</div>
   </div>
 </section>
 
@@ -358,6 +361,9 @@ let notes=JSON.parse(localStorage.getItem("nova_notes_v2"))||[];
 let sites=JSON.parse(localStorage.getItem("nova_sites_v2"))||[];
 let editingId=null;
 let currentTab="today";
+
+// API ANAHTARI ENTEGRASYONU
+const GEMINI_API_KEY = "AIzaSyC7xTGJRZdevpyoApaZFLLBtOJAzg-dWnQ";
 
 const now=new Date();
 const todayISO=toISO(now);
@@ -402,8 +408,9 @@ function saveTask(){
 }
 
 function clearForm(){
-  ["title","note","project","time","aiInput"].forEach(id=>{
-    if(document.getElementById(id)) document.getElementById(id).value="";
+  ["title","note","project","time"].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.value="";
   });
   document.getElementById("date").value=todayISO;
   document.getElementById("priority").value="Orta";
@@ -468,7 +475,8 @@ function editTask(id){
   const t=tasks.find(x=>x.id===id);if(!t)return;
   editingId=id;
   ["title","note","date","time","priority","category","project","remind"].forEach(k=>{
-    if(document.getElementById(k)) document.getElementById(k).value=t[k]??"";
+    const el = document.getElementById(k);
+    if(el) el.value=t[k]??"";
   });
   document.getElementById("saveBtn").innerText="Değişiklikleri Kaydet";
   scrollTo({top:0,behavior:"smooth"});
@@ -504,9 +512,8 @@ function renderSites(box){
 }
 
 function addSite(){
-  const name=document.getElementById("siteName").value.trim();
-  let url=document.getElementById("siteURL").value.trim();
-  const platform=document.getElementById("sitePlatform").value;
+  const name=val("siteName"),urlVal=val("siteURL"),platform=val("sitePlatform");
+  let url = urlVal;
   if(!name||!url)return alert("Site adı ve URL lazım");
   if(!url.startsWith("http"))url="https://"+url;
   sites.unshift({id:Date.now(),name,url,platform,created:new Date().toLocaleDateString("tr-TR"),deploys:0,notes:[]});
@@ -514,7 +521,7 @@ function addSite(){
 }
 
 function siteCard(s){
-  const siteNotes = s.notes || [];
+  const sNotes = s.notes || [];
   return `
   <div class="card">
     <h3>🚀 ${escapeHTML(s.name)}</h3>
@@ -522,7 +529,7 @@ function siteCard(s){
     <div class="meta">⚙️ ${escapeHTML(s.platform)} · 📅 ${s.created}</div>
     <div class="pills">
       <span class="pill">🚀 Deploy ${s.deploys||0}</span>
-      <span class="pill">📝 Not ${siteNotes.length}</span>
+      <span class="pill">📝 Not ${sNotes.length}</span>
     </div>
     <div class="site-actions">
       <button onclick="openSite('${encodeURIComponent(s.url)}')">Aç</button>
@@ -531,7 +538,7 @@ function siteCard(s){
     </div>
     <input id="siteNote_${s.id}" placeholder="Bugün ne yaptın?">
     <button class="ghost" onclick="addSiteNote(${s.id})">+ Not Ekle</button>
-    ${siteNotes.length?siteNotes.map((n,i)=>`
+    ${sNotes.length?sNotes.map((n,i)=>`
       <div class="note">
         <div>${escapeHTML(n.text)}</div>
         <div class="meta">${n.date}</div>
@@ -599,37 +606,54 @@ function renderStatsPage(box){
   <div class="meta">Kayıtlı site: ${sites.length}</div></div>`;
 }
 
-// Düzenlenmiş AI Fonksiyonu (Simülasyon Modu)
-async function askAI(){
-  const input=document.getElementById("aiInput").value.trim();
-  const result=document.getElementById("aiResult");
+// GEMINI API FONKSİYONU
+async function askAI() {
+  const input = val("aiInput");
+  const result = document.getElementById("aiResult");
 
   if(!input) return alert("AI'ya bir şey yaz kanka");
 
-  result.innerText="🤖 Nova Flow düşünüyor...";
+  result.innerText = "🤖 Nova Flow düşüncelerini işliyor...";
 
-  // Backend olmadığı için şimdilik akıllı simülasyon yapıyoruz
-  setTimeout(() => {
-    const randomTips = [
-      "Bugün 'Kod' kategorisine ağırlık vermen projenin %20 hızlanmasını sağlayabilir. 🚀",
-      "Planın harika görünüyor! Küçük molalar vermeyi unutma, zihnin tazelensin. ✨",
-      "Gördüğüm kadarıyla bugün 3 kritik görevin var. En zorundan başla, gerisi su gibi akacak. 🔥",
-      "Verimlilik skorun artıyor! Bu tempoda gidersen haftalık hedeflerine 2 gün erken ulaşırsın. 🎯"
-    ];
-    
-    const reply = randomTips[Math.floor(Math.random() * randomTips.length)];
-    result.innerText = "CEVAP: " + reply;
-  }, 1200);
-}
+  const systemPrompt = `Sen Nova Flow isimli bir üretkenlik uygulamasının asistanısın. 
+  Kullanıcının adı Mehmet Arda Doğan. Mersin'de yaşıyor. 
+  Gaziantep Şahinbey doğumlu, Yozgat Bozok Üniversitesi'nde Bilgisayar Programcılığı okuyor. 
+  Aynı zamanda Anadolu Üniversitesi'nde Tıbbi Sekreterlik okuyor. 
+  Ek iş olarak kuryelik yapıyor. Python, Flutter ve Web Geliştirme ile ilgileniyor.
+  Saidem isminde bir sevgilisi var (9 Ekim 2024 tanışma tarihleri).
+  Delivera Express ve Mehmet Arda Studio isimli projeleri var.
+  Kullanıcıya ismiyle hitap et, samimi, Mersinli bir dost gibi konuş ve motive edici cevaplar ver. 
+  Kısa ve net ol.`;
 
-function isOverdue(t){
-  if(t.done||!t.date||!t.time)return false;
   try {
-    return new Date(`${t.date}T${t.time}`) < new Date();
-  } catch(e) {
-    return false;
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{ text: `${systemPrompt}\n\nKullanıcı mesajı: ${input}` }]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    
+    if (data.candidates && data.candidates[0].content.parts[0].text) {
+      result.innerText = data.candidates[0].content.parts[0].text;
+    } else {
+      console.error(data);
+      result.innerText = "Hata oluştu. API anahtarını veya internetini kontrol et.";
+    }
+
+  } catch (error) {
+    console.error(error);
+    result.innerText = "Bağlantı hatası: " + error.message;
   }
+  
+  document.getElementById("aiInput").value = "";
 }
+
+function isOverdue(t){if(t.done||!t.date||!t.time)return false;return new Date(`${t.date}T${t.time}`)<new Date()}
 
 function checkNotifications(){
   let changed=false;
