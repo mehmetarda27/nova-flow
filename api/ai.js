@@ -37,8 +37,16 @@ module.exports = async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
+      const geminiMessage = data.error?.message || "";
+
+      if (response.status === 403 && geminiMessage.toLowerCase().includes("leaked")) {
+        return res.status(403).json({
+          error: "Gemini anahtarı sızdırılmış/bloklanmış görünüyor. Google AI Studio'dan yeni key oluşturup .env.local içine GEMINI_API_KEY olarak ekle."
+        });
+      }
+
       return res.status(response.status).json({
-        error: data.error?.message || "Gemini API hatası"
+        error: geminiMessage || "Gemini API hatası"
       });
     }
 
