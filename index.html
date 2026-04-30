@@ -13,7 +13,6 @@
 :root{
   --bg:#020617;
   --panel:rgba(15,23,42,.72);
-  --panel2:rgba(30,41,59,.52);
   --line:rgba(255,255,255,.13);
   --text:#f8fafc;
   --muted:#94a3b8;
@@ -594,9 +593,11 @@ function renderStatsPage(box){
 }
 
 async function askAI(){
-  const input=val("aiInput");
-  if(!input)return alert("AI'ya bir şey yaz kanka");
+  const input=document.getElementById("aiInput").value.trim();
   const result=document.getElementById("aiResult");
+
+  if(!input)return alert("AI'ya bir şey yaz kanka");
+
   result.innerText="Düşünüyor...";
 
   try{
@@ -604,14 +605,32 @@ async function askAI(){
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
-        prompt:`Sen NOVA FLOW isimli günlük planlayıcı uygulamasının Türkçe AI asistanısın.
-Kullanıcıya kısa, net, uygulanabilir cevap ver.
-Görevleri planla, önceliklendir, kod/proje önerileri çıkar.
-Kullanıcı mesajı: ${input}`
+        prompt:`Sen NOVA FLOW uygulamasının Türkçe AI asistanısın.
+Kısa, net, uygulanabilir cevap ver.
+Görev planı, proje planı, deploy checklist, motivasyon ve not düzenleme konularında yardımcı ol.
+
+Kullanıcı mesajı:
+${input}`
       })
     });
-    const data=await res.json();
-    result.innerText=data.text||data.error||"Cevap alınamadı";
+
+    const raw=await res.text();
+
+    let data;
+    try{
+      data=JSON.parse(raw);
+    }catch{
+      result.innerText="API JSON dönmedi:\n"+raw;
+      return;
+    }
+
+    if(!res.ok){
+      result.innerText="API Hatası:\n"+(data.error||raw);
+      return;
+    }
+
+    result.innerText=data.text||"Cevap boş geldi";
+
   }catch(e){
     result.innerText="AI bağlantı hatası: "+e.message;
   }

@@ -1,11 +1,21 @@
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
+  res.setHeader("Content-Type", "application/json");
+
   if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({ error: "Sadece POST destekleniyor" });
   }
 
-  const { prompt } = req.body;
-
   try {
+    const { prompt } = req.body || {};
+
+    if (!prompt) {
+      return res.status(400).json({ error: "Prompt boş geldi" });
+    }
+
+    if (!process.env.OPENAI_API_KEY) {
+      return res.status(500).json({ error: "OPENAI_API_KEY bulunamadı" });
+    }
+
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
@@ -20,11 +30,22 @@ export default async function handler(req, res) {
 
     const data = await response.json();
 
-    res.status(200).json({
-      text: data.output?.[0]?.content?.[0]?.text || "Cevap yok"
-    });
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: data.error?.message || "OpenAI API hatası"
+      });
+    }
+
+    const text =
+      data.output_text ||
+      data.output?.[0]?.content?.[0]?.text ||
+      "Cevap alınamadı";
+
+    return res.status(200).json({ text });
 
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({
+      error: err.message || "Sunucu hatası"
+    });
   }
-}
+};
