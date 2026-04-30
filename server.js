@@ -44,9 +44,10 @@ function loadLocalEnv() {
   const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
 
   lines.forEach((line) => {
-    const match = line.match(/^([^#=]+)=(.*)$/);
+    const cleanLine = line.replace(/^\uFEFF/, "").trim();
+    const match = cleanLine.match(/^([^#=]+)=(.*)$/);
     if (!match || process.env[match[1]]) return;
-    process.env[match[1]] = match[2];
+    process.env[match[1].trim()] = match[2].trim();
   });
 }
 
